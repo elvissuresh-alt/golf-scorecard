@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Foursome Scorecard — WHS Golf Scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,500&family=Spline+Sans+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fairway:#16412e;--fairway-deep:#0d2c1f;--green:#2c7a4f;--green-soft:#5fa97c;
+    --parchment:#f4efe2;--parchment-deep:#e9e1cd;--ink:#1d251f;
+    --brass:#b08542;--brass-light:#d4b072;--flag:#c0392b;
+    --line:rgba(22,65,46,.16);--shadow:0 18px 40px -22px rgba(13,44,31,.55);
+    --p1:#2c7a4f;--p2:#b08542;--p3:#3a6ea5;--p4:#a8443a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Outfit',sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(95,169,124,.18),transparent 60%),
+      radial-gradient(900px 500px at -10% 110%,rgba(176,133,66,.12),transparent 55%),var(--parchment);
+    color:var(--ink);min-height:100vh;padding:32px 18px 80px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;}
+
+  header{position:relative;text-align:center;padding:38px 24px 30px;margin-bottom:26px;
+    border:1px solid var(--line);border-radius:20px;
+    background:linear-gradient(160deg,var(--fairway),var(--fairway-deep));
+    color:var(--parchment);box-shadow:var(--shadow);overflow:hidden;}
+  header::before{content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 26px);pointer-events:none;}
+  .flagpin{font-size:30px;display:inline-block;transform:translateY(2px);}
+  header h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.02em;line-height:1;margin:8px 0 6px;}
+  header h1 em{color:var(--brass-light);font-style:italic;font-weight:500;}
+  header p{font-size:.95rem;opacity:.8;max-width:580px;margin:0 auto;font-weight:300;}
+  .badge{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:999px;
+    border:1px solid rgba(212,176,114,.45);color:var(--brass-light);
+    font-family:'Spline Sans Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;}
+
+  .panel{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:18px;
+    padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow);backdrop-filter:blur(4px);}
+  .panel h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.2rem;display:flex;align-items:center;gap:9px;margin-bottom:4px;}
+  .panel h2 .num{font-family:'Spline Sans Mono',monospace;font-size:.72rem;color:var(--brass);border:1px solid var(--brass);border-radius:6px;padding:2px 7px;font-weight:600;}
+  .panel .sub{font-size:.82rem;opacity:.65;margin-bottom:18px;font-weight:300;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;opacity:.7;font-weight:500;}
+  .field input{font-family:'Spline Sans Mono',monospace;font-size:.95rem;width:96px;padding:9px 11px;
+    border:1px solid var(--line);border-radius:9px;background:var(--parchment);color:var(--ink);transition:.15s;}
+  .field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(44,122,79,.15);}
+
+  .btn{font-family:'Outfit',sans-serif;font-weight:500;font-size:.85rem;cursor:pointer;padding:10px 18px;border-radius:10px;border:1px solid transparent;transition:.15s;}
+  .btn-primary{background:var(--fairway);color:var(--parchment);}
+  .btn-primary:hover{background:var(--green);transform:translateY(-1px);}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--fairway);}
+  .btn-ghost:hover{background:rgba(22,65,46,.06);}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+
+  /* player cards */
+  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  .pcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:linear-gradient(160deg,#fff,var(--parchment-deep));position:relative;border-left:5px solid var(--accent);}
+  .pcard .ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .pcard .pdot{font-family:'Spline Sans Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  .pcard .pname{font-family:'Outfit',sans-serif;font-size:1rem;font-weight:500;width:100%;border:none;background:transparent;border-bottom:1px dashed var(--line);padding:3px 0;color:var(--ink);}
+  .pcard .pname:focus{outline:none;border-bottom-color:var(--accent);}
+  .pcard .prow{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .pcard .prow label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;opacity:.65;flex:1;}
+  .pcard .prow input{width:64px;font-family:'Spline Sans Mono',monospace;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center;}
+  .pcard .chpill{margin-top:12px;display:flex;justify-content:space-between;align-items:center;background:var(--fairway);color:var(--parchment);border-radius:9px;padding:7px 12px;}
+  .pcard .chpill .k{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;opacity:.75;}
+  .pcard .chpill .v{font-family:'Fraunces',serif;font-weight:900;font-size:1.3rem;color:var(--brass-light);}
+  .pcard .remove{position:absolute;top:8px;right:10px;border:none;background:transparent;cursor:pointer;font-size:1rem;opacity:.4;}
+  .pcard .remove:hover{opacity:1;color:var(--flag);}
+
+  /* scorecard */
+  .card-scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);}
+  table{border-collapse:collapse;width:100%;background:var(--parchment);}
+  th,td{padding:8px 6px;text-align:center;font-size:.82rem;border-bottom:1px solid var(--line);}
+  thead th{background:var(--fairway);color:var(--parchment);font-weight:500;font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;}
+  thead th.phead{border-left:3px solid var(--accent);}
+  thead th .pheadname{font-family:'Outfit';font-size:.78rem;font-weight:600;text-transform:none;letter-spacing:0;}
+  thead th .pheadch{font-family:'Spline Sans Mono';font-size:.58rem;color:var(--brass-light);opacity:.9;display:block;margin-top:2px;}
+  tbody tr:nth-child(even){background:rgba(22,65,46,.035);}
+  .rowlabel{text-align:left;font-weight:500;padding-left:14px;white-space:nowrap;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8;}
+  .col-meta{background:rgba(22,65,46,.05);font-family:'Spline Sans Mono',monospace;font-size:.78rem;}
+  td input.par-inp,td input.si-inp{width:36px;background:transparent;border:1px solid transparent;border-radius:6px;font-family:'Spline Sans Mono',monospace;font-size:.82rem;text-align:center;padding:4px 0;}
+  td input.par-inp:hover,td input.si-inp:hover{border-color:var(--line);background:#fff;}
+  td.scorecell{border-left:3px solid var(--accent);padding:5px 4px;}
+  td.scorecell input{width:40px;padding:6px 0;text-align:center;border:1px solid var(--line);border-radius:7px;font-family:'Spline Sans Mono',monospace;font-size:.9rem;background:#fff;}
+  td.scorecell input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(44,122,79,.18);}
+  td.scorecell .net{display:block;font-family:'Spline Sans Mono',monospace;font-size:.58rem;opacity:.6;margin-top:2px;}
+  /* result tints on score cell */
+  .r-eagle input{background:#f3d9a6;border-color:#d9a94e;}
+  .r-birdie input{background:#c8e6d0;border-color:#7cc394;}
+  .r-par input{background:#fff;}
+  .r-bogey input{background:#f6e3da;border-color:#e0b3a0;}
+  .r-double input{background:#ecc9bd;border-color:#cf9582;}
+
+  .nine-row td{background:var(--brass);color:#fff;font-weight:600;font-family:'Spline Sans Mono',monospace;font-size:.74rem;}
+  tfoot td{background:var(--fairway-deep);color:var(--parchment);font-family:'Spline Sans Mono',monospace;font-weight:600;border:none;font-size:.8rem;}
+  tfoot td.scorecell{border-left:3px solid var(--accent);}
+  tfoot .rowlabel{color:var(--brass-light);}
+  tfoot .big{font-size:1rem;color:var(--brass-light);}
+
+  /* leaderboard */
+  .lb-toggle{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .lb-toggle button{font-family:'Spline Sans Mono',monospace;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fairway);cursor:pointer;transition:.15s;}
+  .lb-toggle button.active{background:var(--fairway);color:var(--parchment);border-color:var(--fairway);}
+  .lb{display:flex;flex-direction:column;gap:10px;}
+  .lb-row{display:grid;grid-template-columns:48px 1fr auto auto;align-items:center;gap:14px;
+    padding:14px 18px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(160deg,#fff,var(--parchment-deep));border-left:5px solid var(--accent);transition:.25s;}
+  .lb-row.lead{background:linear-gradient(160deg,var(--fairway),var(--fairway-deep));color:var(--parchment);}
+  .lb-rank{font-family:'Fraunces',serif;font-weight:900;font-size:1.6rem;text-align:center;}
+  .lb-row.lead .lb-rank{color:var(--brass-light);}
+  .lb-name{font-size:1.05rem;font-weight:500;}
+  .lb-name .meta{font-family:'Spline Sans Mono',monospace;font-size:.66rem;opacity:.6;display:block;}
+  .lb-row.lead .lb-name .meta{opacity:.75;}
+  .lb-primary{font-family:'Fraunces',serif;font-weight:900;font-size:1.8rem;text-align:right;}
+  .lb-row.lead .lb-primary{color:var(--brass-light);}
+  .lb-sec{font-family:'Spline Sans Mono',monospace;font-size:.72rem;text-align:right;opacity:.7;min-width:78px;}
+
+  footer{text-align:center;font-size:.74rem;opacity:.55;margin-top:30px;font-weight:300;line-height:1.7;}
+  footer code{font-family:'Spline Sans Mono',monospace;background:rgba(22,65,46,.08);padding:1px 6px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="flagpin">⛳</div>
+    <h1>The Foursome <em>Scorecard</em></h1>
+    <p>Up to four players, scored side by side on one card. Each plays off their own World Handicap System course handicap, so a beginner and a scratch golfer compete fairly — net and Stableford settle it.</p>
+    <span class="badge">WHS · Net · Stableford · Leaderboard</span>
+  </header>
+
+  <!-- Course -->
+  <div class="panel">
+    <h2><span class="num">01</span> The Course</h2>
+    <p class="sub">All players share the course ratings. Par and Stroke Index are editable per hole in the card below.</p>
+    <div class="controls">
+      <div class="field"><label>Slope Rating</label><input id="slope" type="number" value="113"></div>
+      <div class="field"><label>Course Rating</label><input id="crating" type="number" step="0.1" value="72.0"></div>
+      <div class="field"><label>Course Par</label><input id="cpar" type="number" value="72" readonly></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="loadPreset()">↺ Reset to standard par-72</button>
+      <button class="btn btn-ghost" onclick="clearScores()">⌫ Clear all scores</button>
+    </div>
+  </div>
+
+  <!-- Players -->
+  <div class="panel">
+    <h2><span class="num">02</span> The Players</h2>
+    <p class="sub">Add up to four. Enter each player's Handicap Index — their Course Handicap is computed by the WHS formula automatically.</p>
+    <div class="players" id="players"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="addBtn" onclick="addPlayer()">+ Add player</button>
+    </div>
+  </div>
+
+  <!-- Scorecard -->
+  <div class="panel">
+    <h2><span class="num">03</span> The Round</h2>
+    <p class="sub">Enter strokes per hole for each player. Cells tint by result; the small number is the player's net score on that hole.</p>
+    <div class="card-scroll">
+      <table id="card"><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="panel">
+    <h2><span class="num">04</span> The Leaderboard</h2>
+    <p class="sub">Net is the fairest ranking for mixed handicaps. Switch the basis below.</p>
+    <div class="lb-toggle">
+      <button data-mode="net" class="active" onclick="setMode('net')">Net</button>
+      <button data-mode="stableford" onclick="setMode('stableford')">Stableford</button>
+      <button data-mode="gross" onclick="setMode('gross')">Gross</button>
+    </div>
+    <div class="lb" id="leaderboard"></div>
+  </div>
+
+  <footer>
+    Course Handicap = <code>round( Index × Slope ÷ 113 + (Course Rating − Par) )</code> &nbsp;·&nbsp;
+    Strokes received per hole allocated by Stroke Index &nbsp;·&nbsp;
+    Stableford = <code>max(0, 2 − net-to-par)</code><br>
+    Implements the unified World Handicap System (effective 2020).
+  </footer>
+
+</div>
+
+<script>
+const ACCENTS=['var(--p1)','var(--p2)','var(--p3)','var(--p4)'];
+const PRESET=[
+  {par:4,si:7},{par:5,si:1},{par:4,si:15},{par:3,si:17},{par:4,si:11},
+  {par:4,si:3},{par:3,si:13},{par:5,si:5},{par:4,si:9},
+  {par:4,si:8},{par:4,si:2},{par:5,si:14},{par:3,si:18},{par:4,si:10},
+  {par:4,si:4},{par:3,si:16},{par:5,si:6},{par:4,si:12}
+];
+
+let holes=[];
+let players=[];     // {name, hi, scores:[18]}
+let lbMode='net';
+
+function blankScores(){return Array(18).fill(null);}
+
+function loadPreset(){
+  holes=PRESET.map(h=>({par:h.par,si:h.si}));
+  if(players.length===0){
+    players=[
+      {name:'Player One',hi:6.0,scores:blankScores()},
+      {name:'Player Two',hi:14.0,scores:blankScores()},
+      {name:'Player Three',hi:22.0,scores:blankScores()},
+    ];
+  }
+  render();
+}
+function clearScores(){players.forEach(p=>p.scores=blankScores());render();}
+function addPlayer(){
+  if(players.length>=4)return;
+  players.push({name:'Player '+['One','Two','Three','Four'][players.length],hi:18.0,scores:blankScores()});
+  render();
+}
+function removePlayer(i){
+  if(players.length<=1)return;
+  players.splice(i,1);render();
+}
+
+function totalPar(){return holes.reduce((a,h)=>a+(Number(h.par)||0),0);}
+function courseHandicap(hi){
+  const slope=parseFloat(document.getElementById('slope').value)||113;
+  const cr=parseFloat(document.getElementById('crating').value)||0;
+  return Math.round((Number(hi)||0)*(slope/113)+(cr-totalPar()));
+}
+function strokesOnHole(si,ch){
+  if(ch<=0)return 0;
+  return Math.floor(ch/18)+(si<=(ch%18)?1:0);
+}
+function resultClass(par,score){
+  if(score==null||score==='')return '';
+  const s=Number(score);if(s<=0)return '';
+  if(s===1)return 'r-eagle';
+  const d=s-par;
+  if(d<=-2)return 'r-eagle';
+  if(d===-1)return 'r-birdie';
+  if(d===0)return 'r-par';
+  if(d===1)return 'r-bogey';
+  return 'r-double';
+}
+
+// per-player aggregate
+function tally(p){
+  const ch=courseHandicap(p.hi);
+  let gOut=0,gIn=0,nOut=0,nIn=0,pts=0,played=0,parPlayed=0;
+  holes.forEach((h,i)=>{
+    const raw=p.scores[i];
+    if(raw==null||raw===''||Number(raw)<=0)return;
+    const s=Number(raw),recv=strokesOnHole(Number(h.si),ch),net=s-recv;
+    const stb=Math.max(0,2-(net-Number(h.par)));
+    played++;parPlayed+=Number(h.par);
+    if(i<9){gOut+=s;nOut+=net;}else{gIn+=s;nIn+=net;}
+    pts+=stb;
+  });
+  return {ch,gOut,gIn,nOut,nIn,gross:gOut+gIn,net:nOut+nIn,pts,played,parPlayed,vsPar:(gOut+gIn)-parPlayed};
+}
+
+function render(){
+  document.getElementById('cpar').value=totalPar();
+  document.getElementById('addBtn').disabled=players.length>=4;
+
+  // ---- player cards ----
+  const pc=document.getElementById('players');pc.innerHTML='';
+  players.forEach((p,i)=>{
+    const ch=courseHandicap(p.hi);
+    const d=document.createElement('div');
+    d.className='pcard';d.style.setProperty('--accent',ACCENTS[i]);
+    d.innerHTML=`
+      ${players.length>1?`<button class="remove" title="Remove" onclick="removePlayer(${i})">✕</button>`:''}
+      <div class="ptop"><span class="pdot">Player ${i+1}</span></div>
+      <input class="pname" value="${p.name.replace(/"/g,'&quot;')}" onchange="setName(${i},this.value)">
+      <div class="prow"><label>Handicap Index</label><input type="number" step="0.1" value="${p.hi}" onchange="setHI(${i},this.value)"></div>
+      <div class="chpill"><span class="k">Course Handicap</span><span class="v">${ch}</span></div>`;
+    pc.appendChild(d);
+  });
+
+  // ---- scorecard ----
+  const thead=document.getElementById('thead');
+  const tbody=document.getElementById('tbody');
+  const tfoot=document.getElementById('tfoot');
+  thead.innerHTML=`<th class="rowlabel">Hole</th><th class="col-meta">Par</th><th class="col-meta">SI</th>`+
+    players.map((p,i)=>`<th class="phead" style="--accent:${ACCENTS[i]}"><span class="pheadname">${p.name}</span><span class="pheadch">CH ${courseHandicap(p.hi)}</span></th>`).join('');
+
+  tbody.innerHTML='';
+  const buildNine=(start,end,label,subtotal)=>{
+    for(let i=start;i<end;i++){
+      const h=holes[i];
+      const tr=document.createElement('tr');
+      let cells=`<td class="rowlabel">${i+1}</td>
+        <td class="col-meta"><input class="par-inp" type="number" value="${h.par}" onchange="setHole(${i},'par',this.value)"></td>
+        <td class="col-meta"><input class="si-inp" type="number" value="${h.si}" onchange="setHole(${i},'si',this.value)"></td>`;
+      players.forEach((p,pi)=>{
+        const raw=p.scores[i];
+        const ch=courseHandicap(p.hi);
+        const cls=resultClass(Number(h.par),raw);
+        let netTxt='';
+        if(raw!=null&&raw!==''&&Number(raw)>0){
+          netTxt=`<span class="net">net ${Number(raw)-strokesOnHole(Number(h.si),ch)}</span>`;
+        }
+        cells+=`<td class="scorecell ${cls}" style="--accent:${ACCENTS[pi]}">
+          <input type="number" min="1" value="${raw??''}" onchange="setScore(${pi},${i},this.value)">${netTxt}</td>`;
+      });
+      tr.innerHTML=cells;tbody.appendChild(tr);
+    }
+    // subtotal row
+    const sr=document.createElement('tr');sr.className='nine-row';
+    let sc=`<td>${label}</td><td>${holes.slice(start,end).reduce((a,h)=>a+Number(h.par),0)}</td><td></td>`;
+    players.forEach((p,pi)=>{
+      const t=tally(p);
+      const g=start===0?t.gOut:t.gIn;
+      sc+=`<td>${g||'–'}</td>`;
+    });
+    sr.innerHTML=sc;tbody.appendChild(sr);
+  };
+  buildNine(0,9,'OUT');
+  buildNine(9,18,'IN');
+
+  // footer totals
+  tfoot.innerHTML='';
+  const mk=(label,fn,big)=>{
+    let r=`<td class="rowlabel ${big?'big':''}">${label}</td><td></td><td></td>`;
+    players.forEach((p,pi)=>{r+=`<td class="scorecell ${big?'big':''}" style="--accent:${ACCENTS[pi]}">${fn(tally(p))}</td>`;});
+    const tr=document.createElement('tr');tr.innerHTML=r;tfoot.appendChild(tr);
+  };
+  mk('Gross',t=>t.played?t.gross:'–',true);
+  mk('vs Par',t=>t.played?(t.vsPar===0?'E':(t.vsPar>0?'+'+t.vsPar:t.vsPar)):'–',false);
+  mk('Net',t=>t.played?t.net:'–',false);
+  mk('Stableford',t=>t.played?t.pts:'–',false);
+
+  renderLeaderboard();
+}
+
+function renderLeaderboard(){
+  const lb=document.getElementById('leaderboard');
+  const rows=players.map((p,i)=>({i,name:p.name,t:tally(p),accent:ACCENTS[i]}))
+                    .filter(r=>r.t.played>0);
+  if(rows.length===0){lb.innerHTML='<p style="opacity:.5;font-size:.85rem;">Enter scores to see the leaderboard.</p>';return;}
+
+  rows.sort((a,b)=>{
+    if(lbMode==='gross')return a.t.gross-b.t.gross;
+    if(lbMode==='net')return a.t.net-b.t.net;
+    return b.t.pts-a.t.pts; // stableford high wins
+  });
+
+  lb.innerHTML=rows.map((r,rank)=>{
+    let primary,sec;
+    if(lbMode==='gross'){primary=r.t.gross;sec=`net ${r.t.net} · ${r.t.pts} pts`;}
+    else if(lbMode==='net'){primary=r.t.net;sec=`gross ${r.t.gross} · ${r.t.pts} pts`;}
+    else{primary=r.t.pts+' pts';sec=`net ${r.t.net} · gross ${r.t.gross}`;}
+    const medal=['🥇','🥈','🥉'][rank]||(rank+1);
+    return `<div class="lb-row ${rank===0?'lead':''}" style="--accent:${r.accent}">
+      <div class="lb-rank">${medal}</div>
+      <div class="lb-name">${r.name}<span class="meta">CH ${r.t.ch} · ${r.t.played} holes played</span></div>
+      <div class="lb-primary">${primary}</div>
+      <div class="lb-sec">${sec}</div>
+    </div>`;
+  }).join('');
+}
+
+function setMode(m){lbMode=m;document.querySelectorAll('.lb-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));renderLeaderboard();}
+function setName(i,v){players[i].name=v;render();}
+function setHI(i,v){players[i].hi=v===''?0:Number(v);render();}
+function setHole(i,f,v){holes[i][f]=Number(v);render();}
+function setScore(pi,hi,v){players[pi].scores[hi]=v===''?null:Number(v);render();}
+
+['slope','crating'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+loadPreset();
+</script>
+</body>
+</html>
